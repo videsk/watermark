@@ -1,0 +1,329 @@
+/* Demo layout on top of the cubekit tokens (--ck-*): no raw colors, sizes or durations. */
+
+:root {
+    color-scheme: light dark;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font: var(--ck-text-body);
+    letter-spacing: var(--ck-text-body-letterSpacing);
+    color: var(--ck-fgColor-default);
+    background: var(--ck-bgColor-subtle);
+    min-height: 100vh;
+}
+
+h1,
+h2,
+p {
+    margin: 0;
+}
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ck-space-16);
+    padding: var(--ck-space-16) var(--ck-space-24);
+    background: var(--ck-bgColor-surface);
+    border-bottom: var(--ck-borderWidth-thin) solid var(--ck-borderColor-subtle);
+}
+
+.app-header h1 {
+    font: var(--ck-text-title-md);
+    letter-spacing: var(--ck-text-title-md-letterSpacing);
+    color: var(--ck-fgColor-strong);
+}
+
+.subtitle,
+.muted {
+    font: var(--ck-text-body-sm);
+    color: var(--ck-fgColor-muted);
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+    gap: var(--ck-space-24);
+    align-items: start;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: var(--ck-space-24);
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ck-space-24);
+    padding: var(--ck-space-20);
+    background: var(--ck-bgColor-surface);
+    border: var(--ck-borderWidth-thin) solid var(--ck-borderColor-subtle);
+    border-radius: var(--ck-radius-lg);
+}
+
+.panel-preview {
+    position: sticky;
+    top: var(--ck-space-24);
+    gap: var(--ck-space-16);
+}
+
+.section-title {
+    font: var(--ck-text-title-sm);
+    letter-spacing: var(--ck-text-title-sm-letterSpacing);
+    color: var(--ck-fgColor-strong);
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ck-space-16);
+}
+
+/* cubekit-label owns the space to its field, so a field adds none. */
+.field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ck-space-16) var(--ck-space-12);
+}
+
+#lang {
+    width: 140px;
+}
+
+.switch-row {
+    display: flex;
+    align-items: center;
+    gap: var(--ck-space-8);
+    cursor: pointer;
+}
+
+.tab-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ck-space-16);
+    padding-top: var(--ck-space-16);
+}
+
+/* ---------- Dropzone (native input until cubekit has one: videsk/cubekit#233) ---------- */
+
+.dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ck-space-6);
+    padding: var(--ck-space-24) var(--ck-space-16);
+    text-align: center;
+    color: var(--ck-fgColor-muted);
+    border: var(--ck-borderWidth-thin) dashed var(--ck-borderColor-default);
+    border-radius: var(--ck-radius-lg);
+    cursor: pointer;
+    transition: border-color var(--ck-duration-fast), background-color var(--ck-duration-fast);
+}
+
+.dropzone:hover {
+    border-color: var(--ck-borderColor-strong);
+    background: var(--ck-bgColor-hover);
+}
+
+.dropzone.is-dragover {
+    border-color: var(--ck-borderColor-accent);
+    background: var(--ck-bgColor-accent-muted);
+}
+
+.dropzone:has(input:focus-visible) {
+    outline: var(--ck-focus-ring);
+    outline-offset: var(--ck-focus-offset);
+}
+
+.dropzone cubekit-icon {
+    color: var(--ck-fgColor-accent);
+}
+
+.dropzone-title {
+    font: var(--ck-text-label);
+    color: var(--ck-fgColor-strong);
+}
+
+.dropzone-hint {
+    font: var(--ck-text-caption);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.file-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ck-space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.file-list:empty {
+    display: none;
+}
+
+.file-item {
+    display: flex;
+    align-items: center;
+    gap: var(--ck-space-8);
+    padding: var(--ck-space-8);
+    border: var(--ck-borderWidth-thin) solid var(--ck-borderColor-subtle);
+    border-radius: var(--ck-radius-md);
+}
+
+.file-index {
+    min-width: var(--ck-space-20);
+    font: var(--ck-text-label);
+    color: var(--ck-fgColor-muted);
+    text-align: center;
+}
+
+.file-thumb {
+    width: var(--ck-space-48);
+    height: var(--ck-space-32);
+    object-fit: cover;
+    border-radius: var(--ck-radius-sm);
+    background: var(--ck-bgColor-subtle);
+}
+
+.file-meta {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.file-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ck-fgColor-strong);
+}
+
+.file-size {
+    font: var(--ck-text-caption);
+    color: var(--ck-fgColor-muted);
+}
+
+/* ---------- Preview ---------- */
+
+.preview-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ck-space-12);
+}
+
+.preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--ck-space-24);
+    padding: var(--ck-space-16);
+    min-height: 320px;
+    background: var(--ck-bgColor-subtle);
+    border-radius: var(--ck-radius-md);
+}
+
+.empty {
+    margin: auto;
+    color: var(--ck-fgColor-muted);
+    text-align: center;
+}
+
+figure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ck-space-8);
+    margin: 0;
+}
+
+figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ck-space-8);
+    font: var(--ck-text-caption);
+    color: var(--ck-fgColor-muted);
+}
+
+.page-figure {
+    width: min(100%, 360px);
+}
+
+/* A page in points, scaled to the figure width. Margins and gap use the same
+   points as the PDF writer, converted with the page width (cqi). */
+.page {
+    container-type: inline-size;
+    aspect-ratio: var(--page-w) / var(--page-h);
+    background: white; /* paper, in light and dark mode */
+    border-radius: var(--ck-radius-xs);
+    box-shadow: var(--ck-shadow-md);
+}
+
+.sheet {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: calc(var(--margin) / var(--page-w) * 100cqi);
+    gap: calc(var(--gap) / var(--page-w) * 100cqi);
+}
+
+.slot {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+}
+
+.slot img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.image-figure {
+    width: min(100%, 320px);
+}
+
+.image-figure img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--ck-radius-md);
+    box-shadow: var(--ck-shadow-sm);
+}
+
+@media (max-width: 900px) {
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+        padding: var(--ck-space-16);
+    }
+
+    .panel-preview {
+        position: static;
+    }
+}
