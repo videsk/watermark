@@ -144,6 +144,8 @@ function element(tag, attributes = {}, children = []) {
     for (const [name, value] of Object.entries(attributes)) {
         if (value === false || value === null || value === undefined) continue;
         if (name === 'text') node.textContent = value;
+        // CSSOM, not a style attribute: the page's CSP allows no inline styles.
+        else if (name === 'style') Object.entries(value).forEach(([property, v]) => node.style.setProperty(property, v));
         else node.setAttribute(name, value === true ? '' : value);
     }
     node.append(...children);
@@ -347,7 +349,7 @@ function renderPreview() {
         els.preview.replaceChildren(...pages.map((page, index) => element('figure', { class: 'page-figure' }, [
             element('div', {
                 class: 'page',
-                style: `--page-w: ${page.width}; --page-h: ${page.height}; --margin: ${MARGIN}; --gap: ${GAP};`,
+                style: { '--page-w': page.width, '--page-h': page.height, '--margin': MARGIN, '--gap': GAP },
             }, [
                 element('div', { class: 'sheet' }, page.slots.map((imageIndex) => element('div', { class: 'slot' },
                     imageIndex === null ? [] : [element('img', { src: state.rendered[imageIndex].url, alt: state.items[imageIndex].file.name })]))),
