@@ -10,7 +10,8 @@
  * the release's sri.json. Then it rewrites the block between the
  * `cubekit:start` / `cubekit:end` markers of public/index.html: the
  * stylesheets with `integrity`, and an import map that maps `cubekit/` to the
- * versioned URL and lists the hash of every module the page loads.
+ * versioned URL and lists the hash of every module the page loads. It also
+ * updates the import map hash in the CSP of public/_headers.
  *
  * The demo handles ID documents, so a tampered CDN file must fail to load
  * instead of running with access to them.
@@ -18,6 +19,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { updateCspHash } from './build-demo.mjs';
 
 const STYLESHEETS = ['tokens.css', 'fonts/fonts.css'];
 const START = '<!-- cubekit:start';
@@ -105,6 +107,10 @@ async function main() {
     const to = html.indexOf(END);
     if (from === -1 || to === -1) throw new Error(`Markers ${START} ... ${END} not found in ${options.html}`);
     writeFileSync(options.html, html.slice(0, from) + block + html.slice(to + END.length));
+
+    // The CSP allows the inline import map only by its hash.
+    const headers = path.join(path.dirname(options.html), '_headers');
+    updateCspHash(options.html, headers);
 
     console.log(`cubekit ${options.version}: ${Object.keys(integrity).length} modules and ${links.length} stylesheets pinned in ${options.html}`);
 }
