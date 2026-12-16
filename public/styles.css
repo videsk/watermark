@@ -1,4 +1,4 @@
-/* Demo layout on top of the cubekit tokens (--ck-*): no raw colors, sizes or durations. */
+/* Demo layout on top of the design tokens (--ck-*): no raw colors, sizes or durations. */
 
 :root {
     color-scheme: light dark;
@@ -85,7 +85,7 @@ p {
     gap: var(--ck-space-16);
 }
 
-/* cubekit-label owns the space to its field, so a field adds none. */
+/* The label component owns the space to its field, so a field adds none. */
 .field {
     display: flex;
     flex-direction: column;
@@ -116,7 +116,7 @@ p {
     padding-top: var(--ck-space-16);
 }
 
-/* ---------- Dropzone (native input until cubekit has one: videsk/cubekit#233) ---------- */
+/* ---------- Dropzone (native file input) ---------- */
 
 .dropzone {
     display: flex;

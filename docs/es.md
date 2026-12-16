@@ -158,13 +158,13 @@ watermarker.baseHue = 180;
 
 ## Demo
 
-`public/` contiene un demo construido con [cubekit](https://github.com/videsk/cubekit), los web components de Videsk: carga imágenes (p. ej. ambos lados de una cédula), ajusta la marca de agua con una vista previa en vivo de las páginas del PDF y descarga el PDF o las imágenes. Todo corre en el navegador.
+`public/` contiene un demo construido con los web components de Videsk: carga imágenes (p. ej. ambos lados de una cédula), ajusta la marca de agua con una vista previa en vivo de las páginas del PDF y descarga el PDF o las imágenes. Todo corre en el navegador.
 
 ```bash
 npm run dev   # compila public/bundle.js en modo watch y sirve public/ en http://localhost:8080
 ```
 
-cubekit se carga desde el CDN de Videsk, fijado a una versión y con Subresource Integrity para cada módulo: como la página maneja documentos de identidad, un archivo del CDN modificado se bloquea en vez de ejecutarse. Para cambiar de versión de cubekit, regenera el bloque fijado en `public/index.html` (verifica cada archivo contra el `sri.json` de la release):
+Los componentes se cargan desde el CDN de Videsk, fijados a una versión y con Subresource Integrity para cada módulo: como la página maneja documentos de identidad, un archivo del CDN modificado se bloquea en vez de ejecutarse. Para cambiar de versión, regenera el bloque fijado en `public/index.html` (verifica cada archivo contra el `sri.json` de la release):
 
 ```bash
 npm run cubekit:pin -- 2.5.0

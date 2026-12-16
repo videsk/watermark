@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Pins the demo (public/) to a cubekit release on the Videsk CDN with
+ * Pins the demo (public/) to a release of the Videsk web components on the CDN with
  * Subresource Integrity.
  *
  *   node scripts/cubekit-importmap.mjs <version> [--base URL] [--html FILE] [--main FILE]

@@ -160,13 +160,13 @@ watermarker.baseHue = 180;
 
 ## Demo
 
-`public/` holds a demo built with [cubekit](https://github.com/videsk/cubekit), Videsk's web components: upload images (e.g. both sides of an ID card), tune the watermark with a live preview of the PDF pages, and download the PDF or the watermarked images. Everything runs in the browser.
+`public/` holds a demo built with Videsk's web components: upload images (e.g. both sides of an ID card), tune the watermark with a live preview of the PDF pages, and download the PDF or the watermarked images. Everything runs in the browser.
 
 ```bash
 npm run dev   # builds public/bundle.js in watch mode and serves public/ on http://localhost:8080
 ```
 
-cubekit is loaded from the Videsk CDN, pinned to a version, with Subresource Integrity for every module: since the page handles ID documents, a modified CDN file is blocked instead of running. To move to another cubekit release, regenerate the pinned block in `public/index.html` (it checks every file against the release's `sri.json`):
+The components are loaded from the Videsk CDN, pinned to a version, with Subresource Integrity for every module: since the page handles ID documents, a modified CDN file is blocked instead of running. To move to another release, regenerate the pinned block in `public/index.html` (it checks every file against the release's `sri.json`):
 
 ```bash
 npm run cubekit:pin -- 2.5.0
