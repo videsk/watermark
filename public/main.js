@@ -1,4 +1,4 @@
-// cubekit components, loaded from the Videsk CDN through the import map in
+// Videsk web components, loaded from the Videsk CDN through the import map in
 // index.html (versioned and pinned with SRI by scripts/cubekit-importmap.mjs).
 // Icons first, so every cubekit-icon in the page finds its graphic on upgrade.
 import 'cubekit/icons/upload.js';
@@ -449,7 +449,7 @@ els.preview.addEventListener('click', (event) => {
     if (button && !button.hasAttribute('loading')) downloadImage(Number(button.dataset.index), button);
 });
 
-// cubekit fields emit input/change only for user actions, and they bubble.
+// The fields emit input/change only for user actions, and they bubble.
 // Page layout and export format only change how the rendered images are
 // shown or saved, so they skip the re-render.
 const layoutFields = [els.files, els.pageSize, els.imagesPerPage, els.orientation, els.format];
