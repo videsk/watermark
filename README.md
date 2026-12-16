@@ -118,6 +118,36 @@ const result = await watermarker.addWatermark(
   - `type`: string (e.g., 'image/jpeg', 'image/png')
   - `quality`: number (0-1)
 
+#### `createPDF(images, watermarkText, options)`
+
+Watermarks one or more images and returns a single PDF `Blob`, entirely in the browser (no server, no extra dependencies). Typical use: front and back of an ID card on one A4 page.
+
+```javascript
+const pdf = await watermarker.createPDF(
+  [frontFile, backFile],
+  'ONLY FOR KYC VERIFICATION',
+  { pageSize: 'A4', imagesPerPage: 2, title: 'ID card' }
+);
+```
+
+The watermark is burned into the pixels before embedding, and only the watermarked JPEG goes into the PDF: there is no separate watermark layer that a PDF editor could remove, and the original file (including its EXIF metadata, e.g. GPS) never reaches the document.
+
+##### Parameters
+- `images`: an image or an array of images (same types as `addWatermark`), in page order
+- `watermarkText`: string
+- `options`: Object (optional)
+  - `pageSize`: `'A4'` (default) | `'Letter'` | `'Legal'` | `'fit'` | `[width, height]` in points (72pt = 1 inch). `'fit'` makes each page the size of its image
+  - `orientation`: `'portrait'` (default) | `'landscape'`
+  - `imagesPerPage`: number of images stacked vertically per page (default `1`, use `2` for front/back)
+  - `margin`: page margin in points (default `36`)
+  - `gap`: space between images on the same page, in points (default `18`)
+  - `dpi`: only for `'fit'`, pixels per inch used to size each page (default `150`)
+  - `maxDimension`: longest side in pixels before watermarking (default `2000`, `0` keeps the original size)
+  - `quality`: JPEG quality of the embedded images, 0-1 (default `0.92`)
+  - `title`, `author`, `subject`: PDF metadata
+
+> `fontSize` is in pixels of the processed image, so the watermark density depends on `maxDimension`.
+
 ### Configurable Properties
 
 All properties can be modified at runtime:
@@ -126,6 +156,20 @@ All properties can be modified at runtime:
 watermarker.fontSize = 24;
 watermarker.opacity = 0.7;
 watermarker.baseHue = 180;
+```
+
+## Demo
+
+`public/` holds a demo built with Videsk's web components: upload images (e.g. both sides of an ID card), tune the watermark with a live preview of the PDF pages, and download the PDF or the watermarked images. Everything runs in the browser.
+
+```bash
+npm run dev   # builds public/bundle.js in watch mode and serves public/ on http://localhost:8080
+```
+
+The components are loaded from the Videsk CDN, pinned to a version, with Subresource Integrity for every module: since the page handles ID documents, a modified CDN file is blocked instead of running. To move to another release, regenerate the pinned block in `public/index.html` (it checks every file against the release's `sri.json`):
+
+```bash
+npm run cubekit:pin -- 2.5.0
 ```
 
 ## Web Workers Usage (Conceptual Example)
