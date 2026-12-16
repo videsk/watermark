@@ -170,6 +170,16 @@ Los componentes se cargan desde el CDN de Videsk, fijados a una versión y con S
 npm run cubekit:pin -- 2.5.0
 ```
 
+### Deploy
+
+`public/` es un sitio estático. En Cloudflare Pages (o cualquier hosting estático que lea un archivo `_headers`):
+
+- Build command: `npm run build:demo`
+- Build output directory: `public`
+- Variable de entorno: `NODE_VERSION=22`
+
+`build:demo` compila la librería, copia el bundle a `public/bundle.js` y escribe el hash del import map inline en la Content-Security-Policy de `public/_headers`. Esa CSP no permite conexiones ni scripts inline aparte del import map, y exige Trusted Types, así que la página no tiene forma de enviar las imágenes a ningún lado.
+
 ## Uso con Web Workers (Ejemplo Conceptual)
 
 ```javascript

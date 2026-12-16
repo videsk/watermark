@@ -1,0 +1,13 @@
+# Security headers for static hosting (Cloudflare Pages / Netlify format).
+#
+# The demo handles identity documents entirely in the browser, so the CSP
+# blocks every way out: no connections (connect-src 'none'), no images or
+# forms to other origins, no inline script except the import map, allowed by
+# its hash. scripts/build-demo.mjs keeps that hash in sync with index.html.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://cdn.videsk.io 'sha256-Dd2vepeQXUHTKA6gEPTAfqWI4VCYEWZS7fG0Ft6qFWU='; style-src 'self' https://cdn.videsk.io; font-src https://cdn.videsk.io; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()

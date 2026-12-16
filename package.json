@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "build": "rollup -c",
+    "build:demo": "npm run build && node scripts/build-demo.mjs",
     "dev": "rollup -c -w",
     "start": "http-server public -p 8080 -c-1",
     "cubekit:pin": "node scripts/cubekit-importmap.mjs"

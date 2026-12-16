@@ -172,6 +172,16 @@ The components are loaded from the Videsk CDN, pinned to a version, with Subreso
 npm run cubekit:pin -- 2.5.0
 ```
 
+### Deploy
+
+`public/` is a static site. On Cloudflare Pages (or any static host that reads a `_headers` file):
+
+- Build command: `npm run build:demo`
+- Build output directory: `public`
+- Environment variable: `NODE_VERSION=22`
+
+`build:demo` builds the library, copies the bundle to `public/bundle.js` and writes the hash of the inline import map into the Content-Security-Policy of `public/_headers`. That CSP allows no connections and no inline script besides the import map, and enforces Trusted Types, so the page has no way to send the images anywhere.
+
 ## Web Workers Usage (Conceptual Example)
 
 ```javascript
