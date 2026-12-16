@@ -1,3 +1,5 @@
+import { buildImagePDF } from './pdf.js';
+
 class IDWatermark {
 
   #options = {};
@@ -75,22 +77,78 @@ class IDWatermark {
    * @param {Object} [encodeOptions={}] - Options for encoding the output image.
    * @returns {Promise<Blob>} - A promise that resolves to a blob of the watermarked image.
    */
-    async addWatermark(imageInput, watermarkText, encodeOptions = {}) {
+  async addWatermark(imageInput, watermarkText, encodeOptions = {}) {
+    const canvas = await this.renderWatermark(imageInput, watermarkText);
+    return canvas.convertToBlob(Object.assign({ type: 'image/png', quality: 1 }, encodeOptions));
+  }
 
+  /**
+   * Draws the image and burns the watermark into it.
+   *
+   * @param {File|Blob|ImageData|ImageBitmap|OffscreenCanvas|VideoFrame|HTMLImageElement|SVGImageElement|HTMLCanvasElement} imageInput - The input image.
+   * @param {string} watermarkText - The text to be used as the watermark.
+   * @param {Object} [options={}]
+   * @param {number} [options.maxDimension] - Downscale so the longest side is at most this many pixels.
+   * @returns {Promise<OffscreenCanvas>} - The watermarked canvas.
+   */
+  async renderWatermark(imageInput, watermarkText, { maxDimension } = {}) {
     const image = await createImageBitmap(imageInput, this.bitmapOptions);
 
-    const canvas = new OffscreenCanvas(image.width, image.height);
+    const scale = maxDimension ? Math.min(1, maxDimension / Math.max(image.width, image.height)) : 1;
+    const width = Math.max(1, Math.round(image.width * scale));
+    const height = Math.max(1, Math.round(image.height * scale));
+
+    const canvas = new OffscreenCanvas(width, height);
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) throw new Error('Can\'t create the context of the canvas');
 
-    ctx.drawImage(image, 0, 0);
+    ctx.drawImage(image, 0, 0, width, height);
+    if (typeof image.close === 'function') image.close();
 
     if (this.grayscale) IDWatermark.applyGrayscale(ctx);
 
     const pattern = this.createHolographicPattern(canvas.width, canvas.height, watermarkText);
     this.applyPattern(ctx, pattern);
 
-    return canvas.convertToBlob(Object.assign({ type: 'image/png', quality: 1 }, encodeOptions));
+    return canvas;
+  }
+
+  /**
+   * Watermarks one or more images and returns them as a single PDF.
+   * Everything runs client-side; only the watermarked raster is embedded
+   * (the original image bytes and their EXIF metadata never reach the PDF).
+   *
+   * @param {Array|File|Blob|ImageBitmap|OffscreenCanvas|HTMLImageElement|HTMLCanvasElement} images - Image(s) in page order, e.g. [front, back].
+   * @param {string} watermarkText - The text to be used as the watermark.
+   * @param {Object} [options={}]
+   * @param {string|number[]} [options.pageSize='A4'] - 'A4' | 'Letter' | 'Legal' | 'fit' | [width, height] in points.
+   * @param {'portrait'|'landscape'} [options.orientation='portrait']
+   * @param {number} [options.imagesPerPage=1] - Images stacked vertically on each page (2 for front/back of an ID).
+   * @param {number} [options.margin=36] - Page margin in points (72pt = 1 inch).
+   * @param {number} [options.gap=18] - Space between images on the same page, in points.
+   * @param {number} [options.dpi=150] - Only for pageSize 'fit': pixels per inch used to size each page.
+   * @param {number} [options.maxDimension=2000] - Longest side in pixels before watermarking. Use 0 to keep the original size.
+   * @param {number} [options.quality=0.92] - JPEG quality (0-1) of the embedded images.
+   * @param {string} [options.title] - PDF metadata title.
+   * @param {string} [options.author] - PDF metadata author.
+   * @param {string} [options.subject] - PDF metadata subject.
+   * @returns {Promise<Blob>} - A promise that resolves to an application/pdf blob.
+   */
+  async createPDF(images, watermarkText, options = {}) {
+    const list = Array.isArray(images) ? images : [images];
+    if (!list.length) throw new Error('At least one image is required');
+
+    const { maxDimension = 2000, quality = 0.92, ...pdfOptions } = options;
+
+    // Sequential on purpose: each full-size canvas can take tens of MB.
+    const jpegs = [];
+    for (const input of list) {
+      const canvas = await this.renderWatermark(input, watermarkText, { maxDimension });
+      const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality });
+      jpegs.push(new Uint8Array(await blob.arrayBuffer()));
+    }
+
+    return buildImagePDF(jpegs, pdfOptions);
   }
 
   /**
@@ -188,7 +246,7 @@ class IDWatermark {
    * @returns {string} - The URL representing the Blob.
    */
   static blobToURL(blob) {
-    return new URL.createObjectURL(blob);
+    return URL.createObjectURL(blob);
   }
 
   /**

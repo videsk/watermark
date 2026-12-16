@@ -116,6 +116,36 @@ const result = await watermarker.addWatermark(
   - `type`: string (e.g., 'image/jpeg', 'image/png')
   - `quality`: number (0-1)
 
+#### `createPDF(images, watermarkText, options)`
+
+Aplica la marca de agua a una o más imágenes y devuelve un único PDF como `Blob`, todo en el navegador (sin servidor ni dependencias extra). Uso típico: frente y reverso de una cédula en una página A4.
+
+```javascript
+const pdf = await watermarker.createPDF(
+  [frenteFile, reversoFile],
+  'SOLO PARA VERIFICACIÓN KYC',
+  { pageSize: 'A4', imagesPerPage: 2, title: 'Cédula de identidad' }
+);
+```
+
+La marca de agua se incrusta en los píxeles antes de generar el PDF, y solo se incluye el JPEG con la marca: no existe una capa de marca de agua separada que se pueda eliminar con un editor de PDF, y el archivo original (incluida su metadata EXIF, p. ej. GPS) nunca llega al documento.
+
+##### Parámetros
+- `images`: una imagen o un array de imágenes (mismos tipos que `addWatermark`), en orden de página
+- `watermarkText`: string
+- `options`: Object (opcional)
+  - `pageSize`: `'A4'` (por defecto) | `'Letter'` | `'Legal'` | `'fit'` | `[ancho, alto]` en puntos (72pt = 1 pulgada). `'fit'` ajusta cada página al tamaño de su imagen
+  - `orientation`: `'portrait'` (por defecto) | `'landscape'`
+  - `imagesPerPage`: imágenes apiladas verticalmente por página (por defecto `1`, usa `2` para frente/reverso)
+  - `margin`: margen de página en puntos (por defecto `36`)
+  - `gap`: espacio entre imágenes de la misma página, en puntos (por defecto `18`)
+  - `dpi`: solo para `'fit'`, píxeles por pulgada usados para dimensionar cada página (por defecto `150`)
+  - `maxDimension`: lado más largo en píxeles antes de aplicar la marca (por defecto `2000`, `0` mantiene el tamaño original)
+  - `quality`: calidad JPEG de las imágenes incrustadas, 0-1 (por defecto `0.92`)
+  - `title`, `author`, `subject`: metadata del PDF
+
+> `fontSize` está en píxeles de la imagen procesada, por lo que la densidad de la marca depende de `maxDimension`.
+
 ### Propiedades Configurables
 
 Todas las propiedades pueden ser modificadas en tiempo de ejecución:
@@ -124,6 +154,20 @@ Todas las propiedades pueden ser modificadas en tiempo de ejecución:
 watermarker.fontSize = 24;
 watermarker.opacity = 0.7;
 watermarker.baseHue = 180;
+```
+
+## Demo
+
+`public/` contiene un demo construido con [cubekit](https://github.com/videsk/cubekit), los web components de Videsk: carga imágenes (p. ej. ambos lados de una cédula), ajusta la marca de agua con una vista previa en vivo de las páginas del PDF y descarga el PDF o las imágenes. Todo corre en el navegador.
+
+```bash
+npm run dev   # compila public/bundle.js en modo watch y sirve public/ en http://localhost:8080
+```
+
+cubekit se carga desde el CDN de Videsk, fijado a una versión y con Subresource Integrity para cada módulo: como la página maneja documentos de identidad, un archivo del CDN modificado se bloquea en vez de ejecutarse. Para cambiar de versión de cubekit, regenera el bloque fijado en `public/index.html` (verifica cada archivo contra el `sri.json` de la release):
+
+```bash
+npm run cubekit:pin -- 2.5.0
 ```
 
 ## Uso con Web Workers (Ejemplo Conceptual)
