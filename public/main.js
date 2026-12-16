@@ -1,7 +1,13 @@
 const translations = {
     es: {
         title: 'Demo Watermark SDK',
-        selectImage: 'Seleccionar Imagen',
+        selectImage: 'Seleccionar Imágenes',
+        selectImageHint: 'Para una cédula: selecciona frente y reverso, en ese orden.',
+        pdfOptions: 'Opciones PDF',
+        pageSize: 'Tamaño de página',
+        imagesPerPage: 'Imágenes por página',
+        generatePdf: 'Generar PDF',
+        downloadPdf: 'Descargar PDF',
         watermarkText: 'Texto de Marca de Agua',
         fontSize: 'Tamaño de Fuente (px)',
         opacity: 'Opacidad',
@@ -12,12 +18,18 @@ const translations = {
         applyWatermark: 'Aplicar Marca de Agua',
         downloadImage: 'Descargar Imagen',
         placeholder: 'CONFIDENCIAL',
-        errorMessage: 'Por favor selecciona una imagen y escribe el texto de la marca de agua',
+        errorMessage: 'Por favor selecciona al menos una imagen y escribe el texto de la marca de agua',
         processError: 'Error al procesar la imagen'
     },
     en: {
         title: 'Watermark SDK Demo',
-        selectImage: 'Select Image',
+        selectImage: 'Select Images',
+        selectImageHint: 'For an ID card: select front and back, in that order.',
+        pdfOptions: 'PDF Options',
+        pageSize: 'Page size',
+        imagesPerPage: 'Images per page',
+        generatePdf: 'Generate PDF',
+        downloadPdf: 'Download PDF',
         watermarkText: 'Watermark Text',
         fontSize: 'Font Size (px)',
         opacity: 'Opacity',
@@ -28,7 +40,7 @@ const translations = {
         applyWatermark: 'Apply Watermark',
         downloadImage: 'Download Image',
         placeholder: 'CONFIDENTIAL',
-        errorMessage: 'Please select an image and enter watermark text',
+        errorMessage: 'Please select at least one image and enter watermark text',
         processError: 'Error processing image'
     }
 };
@@ -61,21 +73,61 @@ const preview = document.getElementById('preview');
 const downloadBtn = document.getElementById('downloadBtn');
 const originalPreview = document.getElementById('originalPreview');
 const langSelector = document.getElementById('langSelector');
+const pdfBtn = document.getElementById('pdfBtn');
+const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+
+function createWatermarker() {
+    return new IDWatermark({
+        fontSize: document.getElementById('fontSize').value,
+        opacity: parseFloat(document.getElementById('opacity').value),
+        baseHue: parseInt(document.getElementById('baseHue').value),
+        hueStep: parseInt(document.getElementById('hueStep').value)
+    });
+}
+
+function revokeHref(link) {
+    if (link.href.startsWith('blob:')) URL.revokeObjectURL(link.href);
+}
 
 // Cambio de idioma
 langSelector.addEventListener('change', (e) => {
     changeLang(e.target.value);
 });
 
-imageInput.addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (file) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            originalPreview.src = e.target.result;
-            originalPreview.classList.remove('hidden');
-        };
-        reader.readAsDataURL(file);
+imageInput.addEventListener('change', (e) => {
+    originalPreview.querySelectorAll('img').forEach((img) => URL.revokeObjectURL(img.src));
+    originalPreview.replaceChildren(...Array.from(e.target.files).map((file) => {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        img.alt = file.name;
+        img.className = 'max-w-full h-auto border rounded-lg';
+        return img;
+    }));
+    downloadPdfBtn.classList.add('hidden');
+});
+
+pdfBtn.addEventListener('click', async () => {
+    const files = Array.from(imageInput.files);
+    if (!files.length || !watermarkText.value) {
+        alert(translations[currentLang].errorMessage);
+        return;
+    }
+
+    pdfBtn.disabled = true;
+    try {
+        const pdf = await createWatermarker().createPDF(files, watermarkText.value, {
+            pageSize: document.getElementById('pageSize').value,
+            imagesPerPage: parseInt(document.getElementById('imagesPerPage').value),
+            title: watermarkText.value,
+        });
+        revokeHref(downloadPdfBtn);
+        downloadPdfBtn.href = URL.createObjectURL(pdf);
+        downloadPdfBtn.classList.remove('hidden');
+    } catch (error) {
+        console.error('Error al generar el PDF:', error);
+        alert(translations[currentLang].processError);
+    } finally {
+        pdfBtn.disabled = false;
     }
 });
 
@@ -89,14 +141,8 @@ form.addEventListener('submit', async (e) => {
     }
 
     try {
-        const watermarker = new IDWatermark({
-            fontSize: document.getElementById('fontSize').value,
-            opacity: parseFloat(document.getElementById('opacity').value),
-            baseHue: parseInt(document.getElementById('baseHue').value),
-            hueStep: parseInt(document.getElementById('hueStep').value)
-        });
-
-        const result = await watermarker.addWatermark(file, watermarkText.value, true);
+        const result = await createWatermarker().addWatermark(file, watermarkText.value);
+        revokeHref(downloadBtn);
         const url = URL.createObjectURL(result);
 
         preview.src = url;

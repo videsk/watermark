@@ -22,11 +22,13 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700" data-i18n="selectImage">Seleccionar Imagen</label>
+                        <label class="block text-sm font-medium text-gray-700" data-i18n="selectImage">Seleccionar Imágenes</label>
                         <input type="file"
                                id="imageInput"
                                accept="image/*"
+                               multiple
                                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                        <p class="mt-1 text-xs text-gray-500" data-i18n="selectImageHint">Para una cédula: selecciona frente y reverso, en ese orden.</p>
                     </div>
 
                     <div>
@@ -76,12 +78,35 @@
                                value="3"
                                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
                     </div>
+
+                    <fieldset class="border border-gray-200 rounded-md p-3 space-y-3">
+                        <legend class="text-sm font-semibold text-gray-700 px-1" data-i18n="pdfOptions">Opciones PDF</legend>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700" data-i18n="pageSize">Tamaño de página</label>
+                                <select id="pageSize" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                                    <option value="A4">A4</option>
+                                    <option value="Letter">Letter</option>
+                                    <option value="Legal">Legal</option>
+                                    <option value="fit">Fit</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700" data-i18n="imagesPerPage">Imágenes por página</label>
+                                <select id="imagesPerPage" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                                    <option value="1">1</option>
+                                    <option value="2" selected>2</option>
+                                    <option value="3">3</option>
+                                </select>
+                            </div>
+                        </div>
+                    </fieldset>
                 </div>
 
                 <div class="space-y-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700" data-i18n="originalImage">Imagen Original</label>
-                        <img id="originalPreview" class="hidden mt-2 max-w-full h-auto border rounded-lg" alt="Vista previa original">
+                        <div id="originalPreview" class="mt-2 grid grid-cols-2 gap-2"></div>
                     </div>
 
                     <div>
@@ -98,12 +123,27 @@
                     Aplicar Marca de Agua
                 </button>
 
+                <button type="button"
+                        id="pdfBtn"
+                        class="bg-purple-600 text-white px-6 py-2 rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
+                        data-i18n="generatePdf">
+                    Generar PDF
+                </button>
+
                 <a id="downloadBtn"
                    class="hidden bg-green-500 text-white px-6 py-2 rounded-md hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
                    href="#"
                    download
                    data-i18n="downloadImage">
                     Descargar Imagen
+                </a>
+
+                <a id="downloadPdfBtn"
+                   class="hidden bg-green-700 text-white px-6 py-2 rounded-md hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
+                   href="#"
+                   download="watermarked.pdf"
+                   data-i18n="downloadPdf">
+                    Descargar PDF
                 </a>
             </div>
         </form>
